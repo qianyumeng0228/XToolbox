@@ -1,0 +1,24 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+
+# 内置依赖子模块的构建产物
+/deps/**/build
+/deps/**/.gradle
+
+# 开发期构建日志
+build_log*
+*.log
+*.err
+
+# 本地签名与打包产物
+*.keystore
+*.jks

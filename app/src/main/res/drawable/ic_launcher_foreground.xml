@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自动生成：scripts/generate_icon.py。方案B：齿轮 + X 交叉工具臂 + 螺母 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:rotation="45"
+        android:pivotX="54.0"
+        android:pivotY="54.0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.00,36.00 L50.00,32.00 Q50.00,25.00 54.00,25.00 Q58.00,25.00 58.00,32.00 L58.00,36.00 Q58.00,40.00 54.00,40.00 Q50.00,40.00 50.00,36.00 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M57.67,21.48 L54.98,24.17 L51.31,23.19 L50.33,19.52 L53.02,16.83 L56.69,17.81 Z" />
+    </group>
+    <group
+        android:rotation="135"
+        android:pivotX="54.0"
+        android:pivotY="54.0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.00,36.00 L50.00,32.00 Q50.00,25.00 54.00,25.00 Q58.00,25.00 58.00,32.00 L58.00,36.00 Q58.00,40.00 54.00,40.00 Q50.00,40.00 50.00,36.00 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M57.67,21.48 L54.98,24.17 L51.31,23.19 L50.33,19.52 L53.02,16.83 L56.69,17.81 Z" />
+    </group>
+    <group
+        android:rotation="225"
+        android:pivotX="54.0"
+        android:pivotY="54.0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.00,36.00 L50.00,32.00 Q50.00,25.00 54.00,25.00 Q58.00,25.00 58.00,32.00 L58.00,36.00 Q58.00,40.00 54.00,40.00 Q50.00,40.00 50.00,36.00 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M57.67,21.48 L54.98,24.17 L51.31,23.19 L50.33,19.52 L53.02,16.83 L56.69,17.81 Z" />
+    </group>
+    <group
+        android:rotation="315"
+        android:pivotX="54.0"
+        android:pivotY="54.0">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.00,36.00 L50.00,32.00 Q50.00,25.00 54.00,25.00 Q58.00,25.00 58.00,32.00 L58.00,36.00 Q58.00,40.00 54.00,40.00 Q50.00,40.00 50.00,36.00 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M57.67,21.48 L54.98,24.17 L51.31,23.19 L50.33,19.52 L53.02,16.83 L56.69,17.81 Z" />
+    </group>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69.00,54.00 L66.17,57.26 L66.99,61.50 L62.91,62.91 L61.50,66.99 L57.26,66.17 L54.00,69.00 L50.74,66.17 L46.50,66.99 L45.09,62.91 L41.01,61.50 L41.83,57.26 L39.00,54.00 L41.83,50.74 L41.01,46.50 L45.09,45.09 L46.50,41.01 L50.74,41.83 L54.00,39.00 L57.26,41.83 L61.50,41.01 L62.91,45.09 L66.99,46.50 L66.17,50.74 Z" />
+</vector>

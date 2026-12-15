@@ -1,0 +1,13 @@
+// 根脚本：为三个发布库模块设置与上游一致的坐标（xyz.shizuku.extra:*:13.1.0-plus）
+def groupIdBase = "xyz.shizuku.extra"
+def apiVersion = "13.1.0-plus"
+
+subprojects {
+    afterEvaluate { p ->
+        if (p.plugins.hasPlugin("com.android.library")) {
+            p.group = groupIdBase
+            p.version = apiVersion
+            println("XToolbox shizukux-api: ${p.group}:${p.name}:${p.version}")
+        }
+    }
+}

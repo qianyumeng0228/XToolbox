@@ -1,0 +1,21 @@
+// X 工具箱内置的 ShizukuX-API 源码子模块（裁剪自 qianyumeng0228/ShizukuX-API，MIT）
+// 仅保留 :aidl / :shared / :api 三个纯 Java/AIDL 库模块，通过 includeBuild 复合构建接入。
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    plugins {
+        id("com.android.library") version "8.10.0"
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+include ":aidl", ":shared", ":api"

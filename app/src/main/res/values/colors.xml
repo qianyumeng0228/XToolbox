@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌色（方案B 图标） -->
+    <color name="brand_blue">#4F8CFF</color>
+    <color name="brand_violet">#8B5CF6</color>
+    <!-- 深色背景 -->
+    <color name="bg_dark">#0B0F1A</color>
+</resources>

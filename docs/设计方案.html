@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X工具箱 · 聚合型Android玩机工具箱 设计方案</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#121a2e; --panel2:#0e1526; --line:#23304f;
+    --ink:#e8eefc; --sub:#9fb0d4; --dim:#6b7ba3;
+    --blue:#4f8cff; --cyan:#35d0ff; --violet:#8b5cf6; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+    --grad:linear-gradient(135deg,#4f8cff 0%,#8b5cf6 100%);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; line-height:1.7; font-size:15px;}
+  .wrap{max-width:1080px; margin:0 auto; padding:32px 28px 80px;}
+  header.hero{background:radial-gradient(1200px 400px at 20% -10%, rgba(79,140,255,.25), transparent), radial-gradient(900px 300px at 90% 0%, rgba(139,92,246,.22), transparent), var(--panel); border:1px solid var(--line); border-radius:20px; padding:40px 36px; margin-bottom:28px;}
+  .kicker{color:var(--cyan); font-size:13px; letter-spacing:3px; text-transform:uppercase; margin-bottom:10px;}
+  h1{font-size:34px; line-height:1.3; margin-bottom:10px;}
+  h1 .x{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .sub{color:var(--sub); font-size:15px; max-width:760px;}
+  .meta{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;}
+  .chip{border:1px solid var(--line); background:var(--panel2); border-radius:999px; padding:5px 14px; font-size:12.5px; color:var(--sub);}
+  .chip b{color:var(--ink); font-weight:600;}
+  h2{font-size:22px; margin:44px 0 6px; padding-left:14px; border-left:4px solid var(--blue);}
+  h3{font-size:17px; margin:26px 0 10px; color:var(--cyan);}
+  h4{font-size:15px; margin:18px 0 8px; color:var(--ink);}
+  p{margin:8px 0; color:var(--ink);}
+  .lead{color:var(--sub); margin-bottom:18px; font-size:13.5px;}
+  table{border-collapse:collapse; width:100%; margin:14px 0 20px; font-size:13.5px;}
+  th{background:var(--panel2); color:var(--cyan); text-align:left; padding:9px 12px; border:1px solid var(--line); font-weight:600; white-space:nowrap;}
+  td{padding:8px 12px; border:1px solid var(--line); color:var(--ink); vertical-align:top;}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+  .tag{display:inline-block; padding:1px 9px; border-radius:999px; font-size:11.5px; font-weight:600;}
+  .t-normal{background:rgba(107,123,163,.18); color:#c3cfe8; border:1px solid #3a4a72;}
+  .t-shizuku{background:rgba(79,140,255,.15); color:#7fb0ff; border:1px solid #2f5299;}
+  .t-do{background:rgba(139,92,246,.16); color:#b39bff; border:1px solid #5b3f9e;}
+  .t-root{background:rgba(251,191,36,.13); color:#ffd97a; border:1px solid #8a6a1f;}
+  .cell-yes{color:var(--green); font-weight:700;}
+  .cell-part{color:var(--amber); font-weight:600;}
+  .cell-no{color:#5a6889;}
+  .box{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:16px 0;}
+  .box.warn{border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.05);}
+  .box.tip{border-color:rgba(53,208,255,.35); background:rgba(53,208,255,.04);}
+  .box code, p code, li code{font-family:"Cascadia Code",Consolas,monospace; font-size:12.8px; background:rgba(79,140,255,.12); color:#9cc4ff; padding:1px 6px; border-radius:5px;}
+  pre{background:#0a0f1d; border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow-x:auto; font-size:12.6px; line-height:1.65; margin:12px 0;}
+  pre code{font-family:"Cascadia Code",Consolas,monospace; color:#c9d7f5; background:none; padding:0;}
+  .k{color:#ff9ad5;} .f{color:#7ee0a3;} .s{color:#ffd479;} .c{color:#5a6889;} .t{color:#8fc7ff;}
+  ul,ol{margin:8px 0 8px 22px;}
+  li{margin:4px 0; color:var(--ink);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .fig-title{text-align:center; color:var(--dim); font-size:13px; margin-top:10px;}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin:10px 0 4px; font-size:12.5px; color:var(--sub);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:11px; height:11px; border-radius:3px; display:inline-block;}
+  .flow-arrow{color:var(--cyan); font-size:18px;}
+  .matrix td{text-align:center;}
+  .matrix th:first-child{text-align:left;}
+  .timeline{position:relative; margin:24px 0 8px; padding-left:0;}
+  .tl-item{display:flex; gap:18px; margin-bottom:18px; position:relative;}
+  .tl-dot{flex:0 0 16px; height:16px; border-radius:50%; margin-top:6px; border:3px solid var(--bg); box-shadow:0 0 0 2px var(--blue);}
+  .tl-dot.p2{box-shadow:0 0 0 2px var(--violet);} .tl-dot.p3{box-shadow:0 0 0 2px var(--amber);} .tl-dot.p4{box-shadow:0 0 0 2px var(--green);}
+  .tl-body{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px;}
+  .tl-body h4{margin:0 0 4px;}
+  .footer{margin-top:50px; padding-top:20px; border-top:1px solid var(--line); color:var(--dim); font-size:12.5px;}
+  a{color:var(--cyan); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .num{color:var(--amber); font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">X Toolbox · Design Spec v1.0</div>
+  <h1><span class="x">X工具箱</span> · 聚合型 Android 玩机工具箱设计方案</h1>
+  <p class="sub">一款四档权限统一调度（普通 / Shizuku / DeviceOwner / Root）、深度融合 ShizukuX 的聚合型玩机工具箱。功能域对标爱玩机工具箱与 Scene，保持完全自研：不反编译复制、不抄源码、不复制 UI 与文案，仅对齐功能域并复用公开接口与开源实现思路。</p>
+  <div class="meta">
+    <span class="chip">文档编号 <b>XD-2026-ANDROID-001</b></span>
+    <span class="chip">项目代号 <b>ShizukuX Toolbox</b></span>
+    <span class="chip">目标平台 <b>Android 8.0 ~ 17</b></span>
+    <span class="chip">技术栈 <b>Kotlin · Compose · ShizukuX · Dhizuku · Binder</b></span>
+    <span class="chip">创建日期 <b>2026-09-10</b></span>
+  </div>
+</header>
+
+<h2>1 产品定位与设计原则</h2>
+<p class="lead">在动手写代码之前，先把「做什么、不做什么」钉死。</p>
+<div class="box">
+  <h4>1.1 定位</h4>
+  <p><b>X工具箱</b>是一个聚合多种系统能力的 Android 玩机工具箱：把「应用管控、性能监控、内核调校、系统美化、模块管理、备份还原、隐私安全」等分散在十几个独立 App 里的能力，收进一个统一的权限框架。它不像爱玩机那样把几百个功能平铺成迷宫，而是以<b>四档权限模型</b>为骨架：每个功能只声明「最低需要什么权限」，由<b>统一权限调度器（PrivilegeRouter）</b>探测设备当前可用的最高权限来源，自动路由到对应执行器。</p>
+  <p><b>与 ShizukuX 的关系：</b>ShizukuX 是本项目的权限底座（shell 权限源 + DeviceOwner 共享 + Root 兼容桥），工具箱是 ShizukuX 生态的<b>头号权限消费方</b>。二者互为表里：ShizukuX 提供「能力」，X工具箱提供「场景」。</p>
+</div>
+<div class="box">
+  <h4>1.2 对标基线</h4>
+  <table>
+    <tr><th>对标项</th><th>爱玩机工具箱（功能域）</th><th>Scene（性能监控）</th><th>X工具箱（本设计）</th></tr>
+    <tr><td>权限体系</td><td>Root / 模块为主，Shizuku 为辅</td><td>ADB / Root</td><td><b>四档统一：普通 → Shizuku → DO → Root</b></td></tr>
+    <tr><td>架构</td><td>162 个 Activity 平铺，脚本双路径（enable_root / enable_magisk）</td><td>监控 + 调校两大域</td><td>PrivilegeRouter 中央调度，功能模块声明式接入</td></tr>
+    <tr><td>核心差异</td><td>MIUI 深度定制（主题/状态栏/按键映射）</td><td>帧率/温控/调度策略</td><td>四档统一 + ShizukuX 深度融合 + P95/Jank 差异化监控</td></tr>
+  </table>
+</div>
+<div class="box warn">
+  <h4>1.3 设计铁律（合规边界）</h4>
+  <ul>
+    <li><b>完全自研</b>：爱玩机、Scene 均为闭源产品（Scene 旧版 vtools 源码仅停更历史参考），GitHub 上不存在其可复刻仓库。本设计只做<b>功能域对齐</b>，不反编译其代码、不提取其资源、不复制其 UI 与文案。</li>
+    <li><b>借鉴思路而非代码</b>：从 AppManager / Hail / OwnDroid 等开源项目学习「命令封装、模式切换、DO 策略」的实现思路；采用 GPL-3.0 项目的代码会触发传染义务，商业闭源产品优先 Apache-2.0 / MIT，或仅借鉴思路不复制实现。</li>
+    <li><b>功能先定级</b>：每个功能在开发前先确定最低权限档位，UI 据此显示「当前模式不可用，点击激活 XX 模式」的引导，而不是等点击后才报错。</li>
+    <li><b>普通模式必须真能用</b>：80% 的打磨精力放在免费档（监控、小部件、文件、应用信息），20% 放在高级档——这是同类产品验证过的转化率最优解。</li>
+  </ul>
+</div>
+
+<h2>2 需求基线：爱玩机工具箱功能域解剖</h2>
+<p class="lead">基于用户提供的爱玩机工具箱 APK（S-22.1.1.1 / 包名 com.byyoung.setting）进行结构级解剖，提炼功能域作为需求基线。以下为可观察到的公开结构与资产分析，不含代码复制。</p>
+
+<h3>2.1 APK 技术画像</h3>
+<table>
+  <tr><th>维度</th><th>实测结果</th><th>对 X工具箱 的启示</th></tr>
+  <tr><td>包名 / 版本</td><td>com.byyoung.setting · S-22.1.1.1 (code 22111)</td><td>—</td></tr>
+  <tr><td>SDK 范围</td><td>minSdk 21 / targetSdk 28 / compileSdk 34</td><td>targetSdk 28 过旧（Android 14+ 大量限制不生效）；X工具箱应 targetSdk 35，权限用 <code>QUERY_ALL_PACKAGES</code> 等按需声明</td></tr>
+  <tr><td>构建栈</td><td>Gradle 7.6.6 · AGP 7.4.2 · Kotlin 2.2.0</td><td>X工具箱采用 AGP 8.x + Kotlin 2.x + Compose BOM</td></tr>
+  <tr><td>加固</td><td>360 加固（libjiagu.so 系），classes.dex 主体加密（仅 4 个壳类可解析）</td><td>加固只提高静态分析成本；本设计不依赖加固，靠「服务端授权 + 云端数据 + 功能切分」让破解不经济</td></tr>
+  <tr><td>后端</td><td>Bmob（libbmob.so）+ 腾讯 QQ 登录 + 云配置下发（NetFile.json / appInfo_new.json）</td><td>X工具箱可用轻量自建 API 或合规云服务，云端下发机型适配表与规则</td></tr>
+  <tr><td>组件规模</td><td>162 Activity / 17 Service / 7 Receiver / 3 Provider</td><td>功能量级参照，但 X工具箱用导航组件收敛为「模块 + 二级页」结构，避免 Activity 迷宫</td></tr>
+</table>
+
+<h3>2.2 功能域清单（提炼为九大模块）</h3>
+<table>
+  <tr><th>功能域</th><th>爱玩机内可观察功能（结构级）</th><th>对应 X工具箱模块</th></tr>
+  <tr><td>系统盒子</td><td>build.prop / 设备属性编辑、Android ID 修改、Hosts 管理、DPI、开机动画管理、壁纸、亮度、全面屏、设备伪装、分区（备份/刷写/锁定/AnyKernel3）、重置偏好设置（Shell/Recovery）</td><td><b>系统调校 · 刷机盒子</b></td></tr>
+  <tr><td>应用管理</td><td>应用列表/详情、冻结/解冻（QS 磁贴一键冻结）、AppOps、组件管理、安装包提取、批量卸载、清缓存、权限审计、暗码、SQLite / SharedPrefs 编辑、用量统计、通知管理、运行服务</td><td><b>应用管控</b></td></tr>
+  <tr><td>处理器 / 电池</td><td>CPU 频率与 governor、热区温度信息、Swap/zRAM、yc 调度、性能模式、电池信息与管理</td><td><b>性能调校 · 监控</b></td></tr>
+  <tr><td>Magisk 模块</td><td>模块安装/管理/描述、模块模板生成、framework 转模块、系统化、伪装模块、Magisk 助手、WebUI</td><td><b>模块中心</b></td></tr>
+  <tr><td>框架 / 设备</td><td>框架管理、免 Root 框架、设备信息、分区管理、TWRP 下载、OTG 工具箱、设备所有者管理</td><td><b>设备与框架</b></td></tr>
+  <tr><td>MIUI 增强</td><td>主题制作（打包 Magisk 模块）、SystemUI 状态栏/时钟布局替换、按键映射（Generic.kl）、字体、桌面、GameBox、Harmony 设置</td><td><b>系统美化（MIUI/多 ROM）</b></td></tr>
+  <tr><td>监控</td><td>监控 Activity、网速/帧率悬浮窗、快捷小球、流量/存储/电池小部件、快捷开关磁贴</td><td><b>性能监控 · 悬浮层</b></td></tr>
+  <tr><td>附加工具</td><td>Shell 命令输入、rish 终端、分身/用户管理（pm create-user）、虚拟来电短信、加密、单位换算、尺子、翻译、二维码、文件管理/锁定、Exif、Base64、号码归属</td><td><b>终端 · 分身 · 工具集</b></td></tr>
+  <tr><td>云服务 / 反破解</td><td>云模块/捐赠/用户体系；设备指纹黑名单 + Magisk 模块黑名单（阻断 LSPosed/Shamiko/HMA 等）</td><td><b>授权与自检</b>（重新设计为合规的设备自检 + 服务端核验）</td></tr>
+</table>
+
+<h3>2.3 可借鉴的实现范式（仅思路，不复制代码）</h3>
+<div class="box tip">
+  <ul>
+    <li><b>「脚本双路径」范式</b>：同一功能封装成 <code>enable_root()</code> 与 <code>enable_magisk()</code> 两个执行路径——先探测 Magisk 模块挂载点（<code>/data/adb/modules</code>、<code>/data/adb/ksu/modules</code>、<code>/sbin/.magisk/img</code> 等），有模块走「模块方式」（systemless，OTA 后不失效），无模块且用户授权过 Root 才走「Root 直改」。这正是四档执行器的雏形——X工具箱将其抽象为 <code>Executor</code> 接口 + <code>PrivilegeRouter</code> 路由。</li>
+    <li><b>「打包成 Magisk 模块」范式</b>：主题/字体/SystemUI 修改先组织成 <code>system/</code> 目录结构 + <code>module.prop</code>，再用内置 zip 工具打包成可刷入模块。X工具箱沿用该思路但使用标准 <code>ZIP</code> 库与 Magisk 官方模板，保证与 Magisk v20.4+ / KernelSU 全兼容。</li>
+    <li><b>「先备份再修改」范式</b>：按键映射（Generic.kl）首次修改前先做 <code>.bak</code> 备份，还原时直接恢复备份。X工具箱升级为「安全沙箱」：所有 Root 写操作前自动快照，崩溃或退出自动回滚。</li>
+    <li><b>「rish 终端集成」范式</b>：爱玩机内置 rish（<code>app_process + rish_shizuku.dex</code> 加载 ShizukuShellLoader），把 Shizuku 变成 App 内终端。X工具箱直接以 Shizuku API 的 <code>newProcess</code> 实现等价终端，无需内置 dex。</li>
+    <li><b>「分身创建」范式</b>：<code>pm create-user --profileOf 0 --managed / --user-type ...CLONE</code> 创建工作资料与克隆分身，再 <code>pm install-existing --user</code> 装包、<code>am start-user</code> 启动。这些是公开 shell 命令，X工具箱在 DO/Shizuku 档位复用同一套命令。</li>
+    <li><b>反破解黑名单</b>：爱玩机的设备指纹黑名单与模块黑名单是「客户端自检」思路。X工具箱改为<b>合规的设备自检</b>：检测到调试/提权环境时降低敏感功能可用性，核心结论放在服务端。</li>
+  </ul>
+</div>
+
+<h2>3 X工具箱功能全景（九大模块）</h2>
+<p class="lead">每个模块标注「最低权限档位」与「开源参照」——参照项目仅提供实现思路，不复制代码。</p>
+<table>
+  <tr><th>模块</th><th>核心功能</th><th>最低权限</th><th>参照项目</th></tr>
+  <tr><td><b>① 性能监控</b></td><td>FPS / 帧时间（P95 + Janky 比例）、温度曲线（thermal_zone 动态探测 + HAL 兜底）、CPU/GPU 频率与负载、内存/Swap、网速悬浮窗、监控小部件</td><td><span class="tag t-normal">普通</span></td><td>FrameX-Android · mkm · CPU Info</td></tr>
+  <tr><td><b>② 应用管控</b></td><td>应用列表/详情、冻结/解冻、AppOps 批量管理、四大组件开关、卸载/禁用、安装包提取与分享、批量权限审计、用量统计</td><td><span class="tag t-shizuku">Shizuku</span></td><td>AppManager · Hail · Canta · Blocker</td></tr>
+  <tr><td><b>③ 系统调校</b></td><td>build.prop / 属性编辑、DPI、动画、亮度、Hosts、Android ID、设备伪装、system 级设置（settings 命令）</td><td><span class="tag t-shizuku">Shizuku</span></td><td>AppManager · aShell You</td></tr>
+  <tr><td><b>④ 内核调校</b></td><td>CPU/GPU 频率与 governor、温控阈值、SWAP/zRAM、drop_caches、调度器策略（需要 Root 写 sysfs）</td><td><span class="tag t-root">Root</span></td><td>mkm · Scene 旧版思路 · KonaBess</td></tr>
+  <tr><td><b>⑤ 模块中心</b></td><td>Magisk/KernelSU 模块列表、安装/卸载/启停、模块模板生成、framework 转模块、系统化、伪装模块（合规自用）</td><td><span class="tag t-shizuku">Shizuku</span>（写模块目录需 <span class="tag t-root">Root</span>）</td><td>Magisk · MMRL · InstallerX Revived</td></tr>
+  <tr><td><b>⑥ 系统美化</b></td><td>主题打包（生成 Magisk 模块）、字体替换、SystemUI 布局（状态栏/时钟）、按键映射 Generic.kl、开机动画、壁纸</td><td><span class="tag t-root">Root</span>（或模块方式）</td><td>爱玩机功能域 · Magisk 模块模板</td></tr>
+  <tr><td><b>⑦ 设备与刷机</b></td><td>设备信息、分区浏览/备份/刷写、AnyKernel3 刷机包、镜像快速管理、TWRP/OrangeFox 下载导航</td><td><span class="tag t-root">Root</span></td><td>payload-dumper-go · avbroot（电脑端）</td></tr>
+  <tr><td><b>⑧ 隐私与安全</b></td><td>应用隐藏（系统设置不可见）、静默安装/卸载、设备策略（密码/锁屏/USB 数据锁定/截屏锁定）、跨用户策略、挂起应用</td><td><span class="tag t-do">DeviceOwner</span></td><td>OwnDroid · Dhizuku · ShizukuX（DO 共享）</td></tr>
+  <tr><td><b>⑨ 工具集</b></td><td>Shell 终端（Shizuku rish 等价）、分身/多用户管理、备份还原（应用数据）、文件管理（Shizuku 模式）、虚拟来电短信、加密/哈希、单位换算、二维码、Exif、SQLite 查看</td><td><span class="tag t-normal">普通</span>起</td><td>aShell You · DataBackup · MaterialFiles</td></tr>
+</table>
+
+<h2>4 四档权限模型与统一权限调度器</h2>
+<p class="lead">聚合工具箱的全部复杂度来自「同一功能在不同权限下走不同实现路径」。第一件事不是写功能，而是把四档权限的身份、生命周期与能力上限钉死，然后让路由层处理一切。</p>
+
+<h3>4.1 四档权限横向对比</h3>
+<table>
+  <tr><th>模式</th><th>身份 / UID</th><th>激活方式</th><th>重启后</th><th>能力上限</th></tr>
+  <tr><td><span class="tag t-normal">普通模式</span></td><td>普通应用 UID ≥ 10000</td><td>安装即用</td><td>持久</td><td>自身沙盒 + 已声明权限；读 /proc、/sys 可读部分</td></tr>
+  <tr><td><span class="tag t-shizuku">Shizuku 模式</span></td><td>shell UID 2000</td><td>无线调试 / 电脑 ADB / Root 启动</td><td>失效，需重连（可配开机自启）</td><td>pm / am / appops / settings / dumpsys；调用隐藏 API；<b>不能写 /data/adb、不能关 SELinux</b></td></tr>
+  <tr><td><span class="tag t-do">DeviceOwner 模式</span></td><td>设备所有者（系统级）</td><td><code>dpm set-device-owner</code> / ShizukuX-Dhizuku 借权 / 二维码</td><td>持久</td><td>静默安装卸载、应用隐藏、设备策略、跨用户全局生效</td></tr>
+  <tr><td><span class="tag t-root">Root 模式</span></td><td>root UID 0</td><td>Magisk / KernelSU / APatch</td><td>持久</td><td>remount 分区、setenforce、写 sysfs 内核节点、改 /data/adb</td></tr>
+</table>
+<div class="box warn"><p><b>易混淆点：</b>Shizuku 的 shell 权限 ≠ Root。shell UID 2000 能执行 <code>pm disable</code>，但无法 <code>mount -o remount,rw /system</code>、无法写 <code>/data/adb</code>、无法关闭 SELinux。所谓「无线调试不如电脑 ADB」的体感差异，本质是厂商在无线通道上加的额外开关（如小米「USB 调试（安全设置）」），而非 UID 能力不同。</p></div>
+
+<h3>4.2 PrivilegeRouter 统一调度架构</h3>
+<div class="box" style="background:var(--panel2);">
+<svg viewBox="0 0 940 560" width="100%" style="display:block; margin:0 auto; font-family:'PingFang SC','Microsoft YaHei',sans-serif;">
+  <defs>
+    <linearGradient id="gFunc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123a75"/><stop offset="1" stop-color="#0f2a55"/></linearGradient>
+    <linearGradient id="gRouter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b4fd8"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="gExec" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e3d5c"/><stop offset="1" stop-color="#0b2c44"/></linearGradient>
+    <linearGradient id="gSrc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123a2e"/><stop offset="1" stop-color="#0d2a22"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="940" height="560" rx="14" fill="#0a0f1d"/>
+  <!-- Layer 1: 功能模块层 -->
+  <rect x="24" y="18" width="892" height="96" rx="12" fill="url(#gFunc)" stroke="#2f5299"/>
+  <text x="40" y="44" fill="#8fc7ff" font-size="13" font-weight="700">① 功能模块层 Feature Modules</text>
+  <g font-size="13" fill="#dbe7ff">
+    <rect x="40" y="58" width="130" height="40" rx="8" fill="#16335f"/><text x="105" y="83" text-anchor="middle">性能监控</text>
+    <rect x="182" y="58" width="130" height="40" rx="8" fill="#16335f"/><text x="247" y="83" text-anchor="middle">应用管控</text>
+    <rect x="324" y="58" width="130" height="40" rx="8" fill="#16335f"/><text x="389" y="83" text-anchor="middle">组件防火墙</text>
+    <rect x="466" y="58" width="130" height="40" rx="8" fill="#16335f"/><text x="531" y="83" text-anchor="middle">内核调校</text>
+    <rect x="608" y="58" width="130" height="40" rx="8" fill="#16335f"/><text x="673" y="83" text-anchor="middle">备份还原</text>
+    <rect x="750" y="58" width="150" height="40" rx="8" fill="#16335f"/><text x="825" y="83" text-anchor="middle">系统美化 · 模块中心</text>
+  </g>
+  <text x="466" y="128" text-anchor="middle" fill="#6b7ba3" font-size="12">每个功能只声明 minPrivilege，不关心具体实现 ↓</text>
+  <!-- Layer 2: 调度器 -->
+  <rect x="24" y="142" width="892" height="108" rx="12" fill="url(#gRouter)" stroke="#5b3f9e"/>
+  <text x="40" y="168" fill="#e2d9ff" font-size="13" font-weight="700">② 统一权限调度器 PrivilegeRouter</text>
+  <g font-size="12.5">
+    <rect x="40" y="182" width="270" height="52" rx="8" fill="rgba(255,255,255,.09)"/>
+    <text x="55" y="204" fill="#fff" font-weight="600">权限探测</text>
+    <text x="55" y="224" fill="#cfd4ff" font-family="monospace" font-size="11.5">detectMaxPrivilege()</text>
+    <rect x="324" y="182" width="270" height="52" rx="8" fill="rgba(255,255,255,.09)"/>
+    <text x="339" y="204" fill="#fff" font-weight="600">能力比对</text>
+    <text x="339" y="224" fill="#cfd4ff" font-family="monospace" font-size="11.5">current ≥ minPrivilege ?</text>
+    <rect x="608" y="182" width="292" height="52" rx="8" fill="rgba(255,255,255,.09)"/>
+    <text x="623" y="204" fill="#fff" font-weight="600">降级引导</text>
+    <text x="623" y="224" fill="#cfd4ff" font-family="monospace" font-size="11.5">guideUserToUpgrade()</text>
+  </g>
+  <text x="466" y="264" text-anchor="middle" fill="#6b7ba3" font-size="12">路由到对应执行器 ↓</text>
+  <!-- Layer 3: 执行器层 -->
+  <rect x="24" y="278" width="892" height="104" rx="12" fill="url(#gExec)" stroke="#2f5299"/>
+  <text x="40" y="304" fill="#8fc7ff" font-size="13" font-weight="700">③ 执行器层 Executors（新增权限来源只需加一个 Executor，上层零改动）</text>
+  <g font-size="12.5" fill="#dbe7ff">
+    <rect x="40" y="318" width="200" height="48" rx="8" fill="#12344f"/><text x="140" y="345" text-anchor="middle">NormalExecutor</text>
+    <rect x="254" y="318" width="200" height="48" rx="8" fill="#12344f"/><text x="354" y="345" text-anchor="middle">ShizukuExecutor</text>
+    <rect x="468" y="318" width="200" height="48" rx="8" fill="#12344f"/><text x="568" y="345" text-anchor="middle">DeviceOwnerExecutor</text>
+    <rect x="682" y="318" width="200" height="48" rx="8" fill="#12344f"/><text x="782" y="345" text-anchor="middle">RootExecutor (libsu)</text>
+  </g>
+  <text x="466" y="396" text-anchor="middle" fill="#6b7ba3" font-size="12">↓ 调用底层权限来源</text>
+  <!-- Layer 4: 权限来源 -->
+  <rect x="24" y="410" width="892" height="130" rx="12" fill="url(#gSrc)" stroke="#1f7a5c"/>
+  <text x="40" y="436" fill="#7ee0a3" font-size="13" font-weight="700">④ 权限来源 Privilege Sources</text>
+  <g font-size="13" fill="#d7fff0">
+    <rect x="40" y="450" width="200" height="72" rx="8" fill="#0f3a2e"/>
+    <text x="140" y="478" text-anchor="middle" font-weight="600">App Sandbox</text>
+    <text x="140" y="502" text-anchor="middle" font-size="11.5" fill="#8fd8bd">普通 UID ≥ 10000</text>
+    <rect x="254" y="450" width="200" height="72" rx="8" fill="#0f3a2e"/>
+    <text x="354" y="478" text-anchor="middle" font-weight="600">ShizukuX（shell 2000）</text>
+    <text x="354" y="502" text-anchor="middle" font-size="11.5" fill="#8fd8bd">ADB / 无线调试 / Root 启动</text>
+    <rect x="468" y="450" width="200" height="72" rx="8" fill="#0f3a2e"/>
+    <text x="568" y="478" text-anchor="middle" font-weight="600">Dhizuku Binder（DO）</text>
+    <text x="568" y="502" text-anchor="middle" font-size="11.5" fill="#8fd8bd">设备所有者共享代理</text>
+    <rect x="682" y="450" width="200" height="72" rx="8" fill="#0f3a2e"/>
+    <text x="782" y="478" text-anchor="middle" font-weight="600">libsu（UID 0）</text>
+    <text x="782" y="502" text-anchor="middle" font-size="11.5" fill="#8fd8bd">Magisk / KernelSU / APatch</text>
+  </g>
+  <!-- 连线 -->
+  <g stroke="#35d0ff" stroke-width="1.6" opacity=".55" fill="none">
+    <path d="M466 138 L466 142"/><path d="M466 250 L466 278"/>
+    <path d="M354 366 L354 410"/><path d="M568 366 L568 410"/><path d="M782 366 L782 410"/><path d="M140 366 L140 410" opacity=".3"/>
+  </g>
+</svg>
+<div class="fig-title">图 4-1 四档权限的统一调度架构与调用流向（自研设计）</div>
+</div>
+
+<h3>4.3 权限探测与分发（设计骨架，自研）</h3>
+<pre><code><span class="c">// PrivilegeLevel.kt</span>
+<span class="k">enum class</span> <span class="t">PrivilegeLevel</span> { NORMAL, SHIZUKU, DEVICE_OWNER, ROOT }
+
+<span class="c">// PrivilegeRouter.kt —— 探测当前最高可用权限</span>
+<span class="k">fun</span> <span class="f">detectMaxPrivilege</span>(ctx: <span class="t">Context</span>): <span class="t">PrivilegeLevel</span> {
+    <span class="c">// 1. Root 最高：优先探测 ShizukuX root 模式，其次 libsu</span>
+    <span class="k">if</span> (ShizukuX.isRootMode() || Shell.getShell().isRoot) <span class="k">return</span> ROOT
+    <span class="c">// 2. DeviceOwner：ShizukuX 内置 DO，或外部 Dhizuku 已授权本应用</span>
+    <span class="k">if</span> (ShizukuX.isDeviceOwnerActive()) <span class="k">return</span> DEVICE_OWNER
+    <span class="k">if</span> (Dhizuku.isPermissionGranted()) <span class="k">return</span> DEVICE_OWNER
+    <span class="c">// 3. Shizuku shell：ping 通过且本应用已获授权</span>
+    <span class="k">if</span> (Shizuku.pingBinder() &amp;&amp; Shizuku.checkSelfPermission() == PERMISSION_GRANTED)
+        <span class="k">return</span> SHIZUKU
+    <span class="k">return</span> NORMAL
+}
+
+<span class="c">// 功能只声明最低权限，由调度器路由</span>
+<span class="k">fun</span> <span class="f">dispatch</span>(func: <span class="t">ToolFunction</span>) {
+    <span class="k">val</span> current = detectMaxPrivilege(ctx)
+    <span class="k">if</span> (current &gt;= func.minPrivilege) func.executor.run(current)
+    <span class="k">else</span> guideUserToUpgrade(func.minPrivilege) <span class="c">// 明确告知还差什么</span>
+}</code></pre>
+<div class="box tip"><p><b>设计铁律：</b>DEVICE_OWNER 档内部再细分 <code>DO_SHIZUKU_X</code> 与 <code>DO_DHIZUKU</code>——二者能力等价（都是 DO Binder），但授权流程不同。Executor 层做适配封装，上层功能完全无感知。</p></div>
+
+<h3>4.4 异步执行器（工具箱自身绝不卡顿）</h3>
+<p>Shizuku 的每一次跨进程调用都是 Binder 事务，耗时不可控。若在 UI 线程同步等待，会直接阻塞 Choreographer 的 doFrame——用户看到的就是「工具箱自己很卡」。</p>
+<pre><code><span class="c">// ❌ 错误：主线程同步执行，必然 jank</span>
+<span class="k">val</span> r = Shizuku.exec(<span class="s">"input swipe 0 0 100 100"</span>)
+
+<span class="c">// ✅ 正确：IO 线程执行，主线程只做 UI 更新</span>
+lifecycleScope.launch(Dispatchers.IO) {
+    <span class="k">val</span> p = Shizuku.newProcess(arrayOf(<span class="s">"pm"</span>, <span class="s">"list"</span>, <span class="s">"packages"</span>), null, null)
+    p.inputStream.bufferedReader().useLines { lines -&gt; <span class="c">/* 处理 */</span> }
+    withContext(Dispatchers.Main) { updateUI() }
+}
+
+<span class="c">// 日志流式输出：Channel 缓冲 + 批量刷新，避免高频 requestLayout</span>
+<span class="k">private val</span> logChannel = Channel&lt;String&gt;(Channel.UNLIMITED)
+<span class="k">override fun</span> onReceive(data: Bundle) {
+    logChannel.trySend(data.getString(<span class="s">"msg"</span>).orEmpty()) <span class="c">// 不做 View 操作</span>
+}</code></pre>
+
+<h2>5 功能 × 权限能力矩阵</h2>
+<p class="lead">这是产品需求文档的技术底座：每个功能在开发前先定级，UI 上据此显示「当前模式不可用，点击激活 XX 模式」的引导。</p>
+<table class="matrix">
+  <tr><th>功能域</th><th>普通</th><th>Shizuku</th><th>DeviceOwner</th><th>Root</th></tr>
+  <tr><td>硬件信息 / 传感器读取</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>电池温度、内存占用</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>FPS / 帧时间曲线（SurfaceFlinger）</td><td class="cell-part">○</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>thermal_zone 全量温度</td><td class="cell-part">○</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>应用列表 / 详情 / 库依赖</td><td class="cell-part">○</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>应用冻结 / 解冻（pm disable）</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>AppOps 权限批量管理</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>四大组件防火墙（Broadcast / Service）</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>DPI / 动画 / 亮度等系统设置</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>安装包提取与分享</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td><b>静默安装 / 卸载（无确认弹窗）</b></td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td><b>应用隐藏（系统设置不可见）</b></td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td><b>跨用户 / 工作资料全局策略</b></td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td><b>设备策略（密码、锁屏、功能禁用）</b></td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td><td class="cell-yes">●</td></tr>
+  <tr><td>CPU / GPU 频率与 governor 写入</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td></tr>
+  <tr><td>温控阈值修改、SWAP / zRAM</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td></tr>
+  <tr><td>remount 分区、setenforce</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-no">—</td><td class="cell-yes">●</td></tr>
+</table>
+<div class="box tip"><p><b>产品洞察：</b>加粗的四行是 DeviceOwner 的独占价值——静默安装卸载、应用隐藏、跨用户策略、设备策略。这四件事 Shizuku 的 shell 权限做不到，但又不需要 Root。这是「免 Root 深度功能」的核心卖点，也是 X工具箱真正的护城河：把这四行做扎实，就覆盖了同类产品 90% 的免 Root 深度能力。</p></div>
+
+<h2>6 ShizukuX 深度融合设计</h2>
+<p class="lead">X工具箱不是「又一个调用 Shizuku API 的应用」，而是把 ShizukuX 的增强能力当作第一等公民的生态旗舰应用。</p>
+
+<h3>6.1 集成形态</h3>
+<table>
+  <tr><th>ShizukuX 形态</th><th>包名</th><th>X工具箱接入方式</th></tr>
+  <tr><td>Drop-In 替换版</td><td><code>moe.shizuku.privileged.api</code></td><td>直接以标准 Shizuku API 接入（同包名替换原版，兼容性最好），推荐普通用户</td></tr>
+  <tr><td>标准版 + Compat Hub</td><td><code>xyz.shizuku.extra.api</code> + 伴生应用</td><td>经兼容中心获取 binder；工具箱提供「兼容中心检测」入口，检测不到时引导安装伴生应用</td></tr>
+  <tr><td>增强型 API</td><td>ShizukuX 专属扩展</td><td>透明 Shell 拦截器（pm/am/settings 命令加速为原生 API）、特权存储代理（/data/data 受限路径）、深度进程控制（standby bucket）——工具箱的「应用管控」「备份还原」模块直接受益</td></tr>
+</table>
+
+<h3>6.2 三源合一：Root / ADB / Dhizuku 一套接口</h3>
+<p>ShizukuX 把 Root、ADB Shell、Dhizuku 三种来源统一进一套接口。X工具箱的 <code>detectMaxPrivilege()</code> 因此可以在不改上层的前提下同时感知三种来源：Root 模式、无线调试 shell、DO Binder。这是把「DO 作为第一等公民」的架构前提。</p>
+
+<h3>6.3 DO 借权而非自建（关键 UX 决策）</h3>
+<div class="box tip">
+  <p><b>最优解：</b>检测 ShizukuX / Dhizuku 已激活 → 申请借用 DO 权限（用户点两下授权即可），而不是让用户为 X工具箱单独激活一次 DeviceOwner。后者要清账号、清多用户、关安全文件夹，劝退率极高；前者可与已有工具共存，且 Dhizuku 官方支持 Android 8.0~17、GPL-3.0、高频维护（2026-09 仍在更新）。</p>
+  <p><b>风险前置告知（强制）：</b>若用户仍选择让 X工具箱自行成为 DO，必须显示强制勾选的风险确认页，明确三条后果：① DO 激活后常规卸载无效，解除需 <code>dpm remove-active-admin</code> 或恢复出厂；② 整机唯一，激活后 Dhizuku 等其他 DO 工具无法再激活；③ 激活前置条件苛刻（无账号、无多用户、未完成初始化向导等），失败原因必须逐项透明展示。</p>
+</div>
+
+<h3>6.4 终端模块：Shizuku rish 等价实现</h3>
+<p>爱玩机通过内置 rish_shizuku.dex 把 Shizuku 变成 App 内终端。X工具箱用 Shizuku API 原生实现：<code>Shizuku.newProcess(cmd)</code> 以 shell UID 执行任意命令，带流式日志回显、Ctrl+C 中断、环境变量管理——无需内置 dex，天然兼容 ShizukuX 全部来源。</p>
+
+<h3>6.5 增强能力 → 工具箱模块映射</h3>
+<table>
+  <tr><th>ShizukuX 增强能力</th><th>X工具箱消费场景</th></tr>
+  <tr><td>透明 Shell 拦截器</td><td>应用管控 / 系统调校的 pm、am、settings、appops 命令加速</td></tr>
+  <tr><td>特权存储代理</td><td>备份还原模块访问 /data/data 受限路径</td></tr>
+  <tr><td>深度进程控制</td><td>一键冻结 / 待机分组（配合 Hail 思路）</td></tr>
+  <tr><td>Dhizuku 模式 / DO 共享</td><td>隐私安全模块：应用隐藏、静默安装、设备策略、截屏锁定、USB 锁定</td></tr>
+  <tr><td>Binder 防火墙</td><td>高级用户的安全审计入口（可选开启）</td></tr>
+  <tr><td>开机启动 / 守护 Watchdog / 自动重连 / 开机自动恢复开发者选项</td><td>工具箱「权限体检」页聚合展示，一键开启（小米用户强需求：重启后恢复 USB 调试安全设置）</td></tr>
+  <tr><td>SU 桥 / 魔法设置</td><td>Root 兼容中心：让旧 Root 应用指向 ShizukuX SU 桥（免 Root 运行）</td></tr>
+  <tr><td>主题桥（Overlay）</td><td>系统美化模块的无 Root 主题路径（OverlayManager 语义）</td></tr>
+</table>
+
+<h2>7 开源选型与技术栈</h2>
+<p class="lead">选型遵循三门槛：开源（OSI 许可）、高星、近一年有更新（截至 2026-09-10 实测）。Shizuku 本体与 Shizuku-API 已停更约 15 个月——这正是维护 ShizukuX 分支的现实必要性，也是 X工具箱选择 ShizukuX 作为底座的核心理由。</p>
+
+<h3>7.1 技术栈</h3>
+<table>
+  <tr><th>层</th><th>选型</th><th>理由</th></tr>
+  <tr><td>语言 / UI</td><td>Kotlin 2.x + Jetpack Compose + Material 3</td><td>对标 Shizuku Accounts（base.apk 实测为 Compose 工程）的现代实现；Compose 便于动态取色与深色主题</td></tr>
+  <tr><td>架构</td><td>单 Activity + Navigation Compose + MVVM + Hilt</td><td>收敛 162 个 Activity 式的功能迷宫；模块化 Gradle 多 module</td></tr>
+  <tr><td>权限底座</td><td>ShizukuX（fork 自 Shizuku）+ Shizuku-API + Dhizuku + libsu</td><td>四档权限来源全覆盖</td></tr>
+  <tr><td>数据</td><td>Room + DataStore</td><td>模块状态、操作日志、用户配置</td></tr>
+  <tr><td>后台</td><td>WorkManager + 前台服务（监控悬浮窗）</td><td>周期监控与守护</td></tr>
+  <tr><td>SDK</td><td>minSdk 26 / targetSdk 35 / compileSdk 35</td><td>覆盖 Android 8.0~17；适配 16/17 新限制（以 ShizukuX 分支持续维护应对）</td></tr>
+</table>
+
+<h3>7.2 开源项目选型清单</h3>
+<table>
+  <tr><th>类别</th><th>项目</th><th>★（2026-09-10）</th><th>许可证</th><th>在工具箱中的角色</th></tr>
+  <tr><td>A 权限基础设施</td><td>ShizukuX（qianyumeng0228）</td><td>—</td><td>Apache-2.0</td><td><b>核心底座</b>：shell + DO + Root 三源合一</td></tr>
+  <tr><td>A 权限基础设施</td><td>Shizuku（RikkaApps）</td><td>29.9k</td><td>Apache-2.0</td><td>生态事实标准（停更中，由 ShizukuX 接续）</td></tr>
+  <tr><td>A 权限基础设施</td><td>Dhizuku（iamr0s）</td><td>3.8k</td><td>GPL-3.0</td><td>DeviceOwner 权限源与共享层，核心依赖</td></tr>
+  <tr><td>A 权限基础设施</td><td>libsu（topjohnwu）</td><td>2.1k</td><td>Apache-2.0</td><td>Root 模式执行 su 命令的完整方案</td></tr>
+  <tr><td>B 功能参照（深读）</td><td>OwnDroid（BinTianqi）</td><td>1.4k</td><td>GPL-3.0</td><td>DO 能力全景，第三档最贴近的参照</td></tr>
+  <tr><td>B 功能参照（深读）</td><td>AppManager（MuntashirAkon）</td><td>8.9k</td><td>GPL-3.0</td><td>root/adb 双模式切换的工程范式</td></tr>
+  <tr><td>B 功能参照（深读）</td><td>Hail（aistra0528）</td><td>6.6k</td><td>GPL-3.0</td><td>shell 下应用管控的命令集与异常处理</td></tr>
+  <tr><td>B 功能参照</td><td>Canta（samolego）</td><td>5.8k</td><td>—</td><td>借 Shizuku 卸载应用；去膨胀清单运营思路</td></tr>
+  <tr><td>B 功能参照</td><td>Blocker（lihenggui）</td><td>2.4k</td><td>Apache-2.0</td><td>四大组件防火墙；pm set-component-enabled 用法</td></tr>
+  <tr><td>B 功能参照</td><td>DataBackup（XayahSuSuSu）</td><td>7.3k</td><td>GPL-3.0</td><td>应用数据备份还原，root/shizuku 双通道</td></tr>
+  <tr><td>B 功能参照</td><td>aShell You（DP-Hridayan）</td><td>2.3k</td><td>—</td><td>Shizuku 终端实现</td></tr>
+  <tr><td>B 功能参照</td><td>LibChecker</td><td>7.1k</td><td>Apache-2.0</td><td>应用库依赖分析、ABI/组件查看</td></tr>
+  <tr><td>B 功能参照</td><td>MaterialFiles（zhanghai）</td><td>8.9k</td><td>GPL-3.0</td><td>文件管理模块（含 Shizuku 模式）</td></tr>
+  <tr><td>C 性能监控</td><td>FrameX-Android（MaheshSharan）</td><td>136</td><td>MIT</td><td>最贴近：Shizuku 调 SurfaceFlinger --timestats 采集 FPS；thermal 多源诊断</td></tr>
+  <tr><td>C 性能监控</td><td>mkm（abhay-byte）</td><td>150</td><td>—</td><td>Compose + M3；CPU/GPU 频率与 governor、Swap、悬浮窗</td></tr>
+  <tr><td>C 性能监控</td><td>CPU Info（kamgurgul）</td><td>1.1k</td><td>Apache-2.0</td><td>硬件信息读取</td></tr>
+  <tr><td>D Root 底座</td><td>Magisk（topjohnwu）</td><td>62.7k</td><td>GPL-3.0</td><td>生态最广；模块体系成熟</td></tr>
+  <tr><td>D Root 底座</td><td>KernelSU（tiann）</td><td>18.3k</td><td>GPL-3.0</td><td>内核级 root，细粒度授权</td></tr>
+  <tr><td>D Root 底座</td><td>APatch（bmax121）</td><td>7.9k</td><td>GPL-3.0</td><td>内核 + 系统双补丁</td></tr>
+</table>
+<div class="box"><p><b>兼容策略：</b>Root 模式不写死 su 路径。用 libsu 统一抽象，运行时探测 <code>/data/adb/ksu</code>、<code>/data/adb/ap</code>、<code>/data/adb/magisk</code> 判断当前方案，再决定是否加载对应专属能力（如 KernelSU 的 App Profile）。</p></div>
+<div class="box warn"><p><b>已过时警示（避坑）：</b>KernelAdiutor（2019 归档，Android 10+ sysfs 路径已失效）、Sui（2024 停更）、Universal Android Debloater（2024 停更）、Island（2025-04 后停更）——中文教程仍大量推荐，但均不应作为新项目依赖。</p></div>
+
+<h2>8 关键模块实现设计</h2>
+
+<h3>8.1 应用管控（Shizuku / DO / Root 三档）</h3>
+<pre><code><span class="c">// AppOpsExecutor：通过 Shizuku shell 执行 appops 命令</span>
+<span class="k">fun</span> <span class="f">setAppOp</span>(pkg: String, op: String, mode: <span class="t">AppOpsMode</span>) {
+    <span class="k">val</span> cmd = <span class="s">"appops set $pkg $op ${mode.value}"</span>
+    Shizuku.newProcess(arrayOf(<span class="s">"sh"</span>, <span class="s">"-c"</span>, cmd), null, null).waitFor()
+}
+
+<span class="c">// 冻结/解冻：pm disable-user --user 0  (Shizuku)  或 DO 的 setApplicationHidden</span>
+<span class="k">suspend fun</span> <span class="f">freezeApp</span>(pkg: String, executor: <span class="t">Executor</span>) = withContext(Dispatchers.IO) {
+    <span class="k">when</span> (executor.level) {
+        SHIZUKU -&gt; runShell(<span class="s">"pm disable-user --user 0 $pkg"</span>)
+        DEVICE_OWNER -&gt; executor.dpm().setApplicationHidden(admin, pkg, <span class="k">true</span>)
+        ROOT -&gt; runShell(<span class="s">"pm disable --user 0 $pkg"</span>)
+        <span class="k">else</span> -&gt; error(<span class="s">"需要 Shizuku 及以上权限"</span>)
+    }
+}</code></pre>
+
+<h3>8.2 性能监控：帧率采集（SurfaceFlinger timestats）</h3>
+<pre><code><span class="c">// FrameStatsCollector：经 Shizuku 以 shell 权限读合成器层帧统计</span>
+<span class="k">fun</span> <span class="f">collectFrameStats</span>(): <span class="t">FrameStats</span> {
+    <span class="k">val</span> p = Shizuku.newProcess(
+        arrayOf(<span class="s">"dumpsys"</span>, <span class="s">"SurfaceFlinger"</span>, <span class="s">"--timestats"</span>), null, null)
+    <span class="k">val</span> raw = p.inputStream.bufferedReader().readText()
+    <span class="k">val</span> frames = parseTimestats(raw)                    <span class="c">// 帧时间分布</span>
+    <span class="k">val</span> p95 = frames.map { it.duration }.sorted()[frames.size * 95 / 100]
+    <span class="k">val</span> jank = frames.count { it.duration &gt; 16_666_666 } <span class="c">// 120Hz 预算 8.3ms</span>
+    <span class="k">return</span> FrameStats(avgFps = …, p95 = p95, jankRatio = jank / frames.size)
+}</code></pre>
+<div class="box"><p><b>踩坑提示：</b>「帧率高但用户说卡」的本质是帧时间不均匀（Jank）+ 触控延迟 + LTPO 刷新率切换，平均 FPS 完全看不出来。工具箱直接暴露 <b>P95 帧时间</b>与 <b>Janky 帧比例</b>两个指标——这恰好是现有工具普遍缺失、X工具箱能做出差异化的地方。</p></div>
+
+<h3>8.3 温度采集：thermal_zone 动态探测</h3>
+<pre><code><span class="c">// 1. 遍历 /sys/class/thermal，建立 type → path 映射（各家命名不同）</span>
+<span class="k">val</span> zones = File(<span class="s">"/sys/class/thermal"</span>).listFiles()
+    ?.filter { it.name.startsWith(<span class="s">"thermal_zone"</span>) }
+    ?.associate { File(it, <span class="s">"type"</span>).readText().trim() to it.absolutePath } ?: emptyMap()
+
+<span class="c">// 2. 高频读取并换算（部分设备单位为毫摄氏度）</span>
+<span class="k">fun</span> <span class="f">readTemp</span>(path: String): Float {
+    <span class="k">val</span> v = File(path, <span class="s">"temp"</span>).readText().trim().toFloatOrNull() ?: return Float.NaN
+    <span class="k">return</span> if (v &gt; 1000) v / 1000f else v
+}
+
+<span class="c">// 3. HAL 兜底：sysfs 为空时改走 dumpsys thermalservice</span></code></pre>
+
+<h3>8.4 模块中心：Magisk 模块生成与安装</h3>
+<p>沿用「打包成 Magisk 模块」范式，但用标准库实现：生成 <code>module.prop</code>（id/name/version/author/description/minMagisk）、组织 <code>system/</code> 目录、可选 <code>service.sh</code> / <code>post-fs-data.sh</code>，输出标准 zip。安装路径探测优先级：<code>/data/adb/modules</code> → <code>/data/adb/ksu/modules</code> → <code>/data/adb/lite_modules</code>（Magisk lite）。模块卸载即还原（systemless，OTA 后不失效）。</p>
+
+<h3>8.5 系统美化：主题 / SystemUI / 按键映射</h3>
+<table>
+  <tr><th>能力</th><th>Root 直改路径</th><th>模块（systemless）路径</th><th>前置条件</th></tr>
+  <tr><td>主题打包</td><td>写 <code>/system/media/theme</code></td><td>打包为模块 zip 刷入</td><td>Root / Magisk</td></tr>
+  <tr><td>SystemUI 布局（状态栏/时钟）</td><td><code>mount -o remount,rw /system</code> 后替换 <code>/system/media/theme/default/com.android.systemui</code></td><td>复制到 <code>模块目录/system/media/...</code></td><td>Root + killall com.android.systemui</td></tr>
+  <tr><td>按键映射 Generic.kl</td><td>首次备份 <code>.bak</code>，替换 <code>/system/usr/keylayout</code></td><td>复制到 <code>模块目录/system/usr/keylayout</code></td><td>Root / 模块</td></tr>
+  <tr><td>字体 / 开机动画 / 壁纸</td><td>替换系统文件</td><td>模块方式</td><td>Root / 模块</td></tr>
+</table>
+<p class="lead">所有写操作包在「安全沙箱」中：先快照、可一键还原、操作日志可追溯。</p>
+
+<h3>8.6 分身与多用户管理</h3>
+<pre><code><span class="c">// 创建分身（工作资料 / 克隆 / 普通用户），公开 shell 命令</span>
+<span class="k">fun</span> <span class="f">createUser</span>(name: String, type: <span class="t">UserType</span>, pwd: String?) {
+    <span class="k">val</span> result = runShell(<span class="s">"pm create-user --profileOf 0 --managed \"$name\""</span>) <span class="c">// type=1 工作资料</span>
+    <span class="k">val</span> userId = result.substringAfter(<span class="s">"Success: created user id"</span>).trim()
+    pwd?.let { runShell(<span class="s">"locksettings set-password --user $userId $it"</span>) }
+    runShell(<span class="s">"settings put --user $userId secure user_setup_complete 1"</span>)
+    runShell(<span class="s">"pm install-existing --user $userId $PKG"</span>)
+    runShell(<span class="s">"am start-user $userId"</span>)
+}</code></pre>
+
+<h3>8.7 商业化授权与反破解（让破解不经济）</h3>
+<table>
+  <tr><th>层级</th><th>措施</th><th>真实作用</th></tr>
+  <tr><td>地基</td><td>服务端核验 purchaseToken（以官方 Play Developer API 为权威源）</td><td>决定性：伪造 token 在服务端即被拒</td></tr>
+  <tr><td>地基</td><td>核心参数云端下发（机型适配表、高级规则）</td><td>破解客户端也拿不到数据，功能是空壳</td></tr>
+  <tr><td>加固</td><td>R8 混淆 + 关键逻辑 native 化 + 签名校验</td><td>提高静态分析成本，拖延而非阻止</td></tr>
+  <tr><td>经济</td><td>免费档开放 80% 功能 + 高频更新 + 社区共识</td><td>让破解的投入产出比失衡</td></tr>
+</table>
+<div class="box warn"><p><b>清醒认知：</b>Android 上不存在「绝对防破解」。Root 设备上的 LSPosed + Frida 理论上能 Hook 任何方法。防护目标应从「让代码不可破」下调为「让破解成本远大于破解收益」。</p></div>
+
+<h2>9 UI/UX 与信息架构</h2>
+
+<h3>9.1 设计语言</h3>
+<ul>
+  <li>Material 3 + 动态取色（Material You）；深色优先，纯黑夜间主题（OLED）；跟随系统亮暗。</li>
+  <li>品牌色：蓝紫渐变（<span style="color:#4f8cff">#4F8CFF</span> → <span style="color:#8b5cf6">#8B5CF6</span>），与图标「X」标识一致。</li>
+  <li>权限状态可视化：普通=灰、Shizuku=蓝、DO=紫、Root=金，全 App 统一语义色。</li>
+</ul>
+
+<h3>9.2 信息架构：底部导航 5 Tab</h3>
+<div class="box" style="background:var(--panel2);">
+  <div style="display:flex; flex-wrap:wrap; gap:10px;">
+    <div style="flex:1; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#0a0f1d;">
+      <b style="color:var(--cyan);">🏠 首页</b>
+      <p style="font-size:12.5px; color:var(--sub); margin:6px 0;">权限状态卡（当前档位 + 一键升级）· 快捷工具 · 监控概览（FPS/温度）· 最近操作日志</p>
+    </div>
+    <div style="flex:1; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#0a0f1d;">
+      <b style="color:var(--cyan);">🧰 工具</b>
+      <p style="font-size:12.5px; color:var(--sub); margin:6px 0;">九大模块入口网格，每项标注最低权限徽标，权限不足显示「激活 XX 模式」引导</p>
+    </div>
+    <div style="flex:1; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#0a0f1d;">
+      <b style="color:var(--cyan);">📈 监控</b>
+      <p style="font-size:12.5px; color:var(--sub); margin:6px 0;">实时帧率/温度/网速曲线，悬浮窗与小部件开关，P95 与 Janky 指标卡</p>
+    </div>
+    <div style="flex:1; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#0a0f1d;">
+      <b style="color:var(--cyan);">📦 模块</b>
+      <p style="font-size:12.5px; color:var(--sub); margin:6px 0;">Magisk/KernelSU 模块管理、模板生成、framework 转模块、系统化</p>
+    </div>
+    <div style="flex:1; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#0a0f1d;">
+      <b style="color:var(--cyan);">👤 我的</b>
+      <p style="font-size:12.5px; color:var(--sub); margin:6px 0;">ShizukuX 状态与体检、授权管理、设置、备份恢复、关于</p>
+    </div>
+  </div>
+  <div class="fig-title">图 9-1 底部导航信息架构</div>
+</div>
+
+<h3>9.3 权限引导体系（核心交互）</h3>
+<ul>
+  <li>首页顶部「权限状态卡」：实时显示四档探测结果，点击进入「权限体检」——逐项检查 ADB/无线调试/Root/DO/无障碍，每一项带「去设置」直达按钮（对标 ShizukuX 服务诊断思路）。</li>
+  <li>每个功能入口带权限徽标（灰/蓝/紫/金），点击权限不足的功能 → 弹窗说明「该功能需要 XX 模式，当前为 XX 模式」+ 一键激活引导（无线调试向导 / ADB 命令复制 / Root 启动 / DO 借权）。</li>
+  <li>无线调试激活：提供「分步骤指南」与「一键启动（轮椅模式，无障碍自动配对）」两种路径，配对码自动读取输入。</li>
+  <li>小米用户专属：开机自动恢复开发者选项 / USB 调试安全设置，重启后免手动。</li>
+</ul>
+
+<h3>9.4 图标概念（三方向，供选择）</h3>
+<div class="grid2">
+  <div class="box">
+    <p><b>方案 A · 科技电光 X</b></p>
+    <p class="lead">深空蓝黑底，扳手与螺丝刀交叉构成「X」，青蓝→电紫霓虹渐变，交叉点发光能量核心辐射电路光点。科技感、电竞感最强，突出「工具 + 能量」。</p>
+  </div>
+  <div class="box">
+    <p><b>方案 B · 扁平渐变几何</b></p>
+    <p class="lead">蓝紫渐变圆角方块 + 白色几何「X」与齿轮/螺母细节。Material 风格，最适配 Android 12+ 主题图标与自适应图标（Adaptive Icon），简洁耐看。</p>
+  </div>
+  <div class="box">
+    <p><b>方案 C · 拟物金属工具箱</b></p>
+    <p class="lead">3D 金属手提箱 + 银质立体「X」，橙色提手锁扣点缀。工具属性最强、辨识度高，但深色主题下对比度需验证。</p>
+  </div>
+</div>
+
+<h2>10 差异化亮点（别人没做的四件事）</h2>
+<table>
+  <tr><th>#</th><th>差异化能力</th><th>说明</th></tr>
+  <tr><td>1</td><td><b>P95 帧时间 + Janky 比例</b></td><td>替代好看但无意义的平均 FPS，直击「高帧率却卡顿」的真实痛点</td></tr>
+  <tr><td>2</td><td><b>LTPO 刷新率档位追踪</b></td><td>记录滑动过程中刷新率切换时间线，定位降档卡顿——2026 年旗舰机新痛点</td></tr>
+  <tr><td>3</td><td><b>触控延迟联合分析</b></td><td>同时采集 FPS 与 input 事件 dispatch 延迟，区分「渲染慢」与「不跟手」</td></tr>
+  <tr><td>4</td><td><b>安全沙箱</b></td><td>所有 Root 写操作前自动快照，崩溃或退出自动回滚，降低用户心理门槛</td></tr>
+</table>
+
+<h2>11 分阶段落地路线图</h2>
+<p class="lead">按「先让普通模式有价值，再逐档解锁」推进，避免一上来就啃 DeviceOwner。</p>
+<div class="timeline">
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-body">
+      <h4>P1 · 框架 + 普通 / Shizuku 档（第 1-2 月）</h4>
+      <p>PrivilegeRouter 四档探测；NORMAL + SHIZUKU 两个 Executor；性能浮层（P95/Janky）、应用管控、AppOps、组件防火墙、终端、文件管理。参照：FrameX-Android、Hail、AppManager。</p>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot p2"></div>
+    <div class="tl-body">
+      <h4>P2 · DeviceOwner 档（第 3-4 月）</h4>
+      <p>接入 ShizukuX / Dhizuku DO Binder（借权优先，自建兜底）；静默安装卸载、应用隐藏、设备策略、截屏/USB 锁定；前置检查 UI + 风险告知 + 操作日志 + 回滚。参照：OwnDroid、Dhizuku。</p>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot p3"></div>
+    <div class="tl-body">
+      <h4>P3 · Root 档（第 5 月）</h4>
+      <p>libsu 集成；CPU/GPU 频率与 governor、温控写入、SWAP/zRAM；内核调校、模块中心、系统美化、刷机盒子；安全沙箱快照与自动还原。参照：libsu、mkm。</p>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot p4"></div>
+    <div class="tl-body">
+      <h4>P4 · 差异化（第 6 月）</h4>
+      <p>云端机型适配 UGC 数据库（thermal/GPU 节点路径众包）；LTPO 刷新率档位追踪；触控延迟联合分析；AI 调校建议；商业化授权上线。</p>
+    </div>
+  </div>
+</div>
+<div class="box tip"><p><b>最后一条建议：</b>普通模式必须「真的能用」，不能是摆设。用户只有在普通模式里感受到价值（监控、小部件、文件管理、应用信息），才愿意为高级模式付出清账号、连电脑的代价。把 80% 的打磨精力放在免费档，20% 放在高级档。</p></div>
+
+<h2>12 合规声明</h2>
+<div class="box">
+  <ul>
+    <li>本设计仅涉及功能域对齐与公开接口实现，不包含对爱玩机工具箱、Scene 等闭源产品的反编译、代码复制或资源提取。</li>
+    <li>文中所有开源项目均依据其许可证（Apache-2.0 / GPL-3.0 / MIT）合法参考；采用 GPL-3.0 项目代码将触发传染性开源义务，商业闭源产品应优先选择 Apache-2.0 / MIT 许可的参照对象，或在自有模块中仅借鉴思路、不复制实现。</li>
+    <li>星标数与推送时间为 2026-09-10 快照（GitHub API 实测口径，与《聚合型Android玩机工具箱架构与开源选型报告》一致），会随时间变化；选型决策建议每季度复核一次。</li>
+    <li>ShizukuX 为社区增强分支（Apache-2.0），与本设计无隶属关系；集成时以其仓库最新 Release 为准。</li>
+  </ul>
+</div>
+
+<div class="footer">
+  X工具箱 · 设计方案 v1.0 · 2026-09-10 · 依据材料：聚合型Android玩机工具箱架构与开源选型报告（TR-2026-ANDROID-027）、爱玩机工具箱 S-22.1.1.1 APK 结构解剖、ShizukuX 小白使用指南、Android 玩机工具清单（2026-09-08 核验）<br>
+  本文档为技术参考（Public），不构成任何产品的正式承诺。
+</div>
+
+</div>
+</body>
+</html>
